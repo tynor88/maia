@@ -198,6 +198,7 @@ input:disabled{opacity:.45}
       <summary>How this was built</summary>
       <p><b>Villa 28, measured from the drawings.</b> The plot boundary, house footprint, every wall, door and window opening, the pool, the stair and the basement were measured off the developer’s vector plans at 300 dpi against each sheet’s own scale bar (94.5 px per metre on the plot and ground-floor sheets, 131.2 on the basement sheet), so dimensions hold to about ±5 cm. Checks: plot 490.5 m² against 490.65 m² in the schedule; ground-floor footprint 177.1 m². Levels come from the level schedule: street access 62.61 m, ground floor 62.50 m, basement floor 59.55 m (2.95 m lower, reached by 17 risers of 17.4 cm), roof 66.30 m. Ceilings are 2.60 m. Walking uses the measured walls, so you can only go through real door openings.</p>
       <p><b>Villa 27.</b> Its ground floor is drawn identically to villa 28’s on both villas’ sheets (same rooms, same areas), so the house is villa 28’s measured shell and interior, placed on villa 27’s footprint from the site plan at 66.55 m. Its own plot (435.47 m²), basement (63.40 m, 18 steps), pool, round seat, paths and the drive into its garage from the east street are measured off villa 27’s plot and basement sheets. Those were screenshots, so they hold to about 10 to 15 cm rather than 5 cm.</p>
+      <p><b>Drives and gates.</b> Villa 27’s drive runs from its garage door out across the verge and a dropped kerb to the edge of the east street, about 1 m of fall over 8 m, between low walls. The verge between villa 27’s east line and the street lies at pavement level. Villa 28’s garage apron slopes from the door (59.55 m) across a dropped kerb to the south street, and its entrance path reaches the street through a pedestrian gate on the east line. Villa 27’s front door is in the same place (the recessed porch on the east side); its paved strip runs north to a gate in the curved north-east corner, with steps down to a path across the verge to the pavement. The street levels come from the site plan, so the falls may differ by a few tens of centimetres on site.</p>
       <p><b>Plot edges.</b> Where the ground outside the plot line is higher or lower than the garden, a retaining wall stands on the line. Along the north line it is about 4.0 m high, because villa 27’s ground floor is at 66.55 m. On the northern half of the west line it is about 2 m, estimated from the neighbouring levels. Along the curved south-east corner the garden stands 1.2 to 2.3 m above the street. These heights follow from the level schedule. The developer’s sections will show the actual walls.</p>
       <p><b>Position and orientation.</b> Villa 28’s footprint was fitted to the site plan (Cotas sheet, 600 dpi) by matching its outline: 13.8 px per metre and 15.0° rotation, so the terrace faces 165°, south-southeast. The north arrow on the villa sheet reads 2.2° differently (about 162.8°). The site plan is used because it ties villa 28 to its neighbours and the streets. The difference turns the view out of the glazing by 2.2°, which barely changes what it frames.</p>
       <p><b>The rest of the development.</b> All 37 villas are placed from the same fitted site plan, with basement, ground, first-floor and roof levels from the level schedule. Ten villas (22, 23, 24, 26, 27, 29, 30, 31, 32, 33) were matched to villa 28’s plan type by template matching, and they use villa 28’s exact shell, mirrored where the site plan shows it mirrored. The other villas are massing models from their site-plan outlines, with glazing on the pool side. The streets, kerbs and pavements are traced from the site plan, so they stay off the plots. Top-down, the model lies on the site plan to within about half a metre.</p>
@@ -266,7 +267,7 @@ input:disabled{opacity:.45}
 <script>
 (function(){
 const DEG=Math.PI/180, LAT=36.5831, LON=-4.5676;
-const MODEL_VERSION='17', MODEL_UPDATED='16 Dec 2026, 17:50 CET';
+const MODEL_VERSION='19', MODEL_UPDATED='16 Dec 2026, 18:55 CET';
 document.getElementById('ver').textContent='Version '+MODEL_VERSION+' · updated '+MODEL_UPDATED;
 const PSI=15*DEG;                 // villa 28 sits 15.0° off north: fitted on the site plan with its exact footprint and pool (the villa sheet's small north arrow reads 17.2°)
 const C=Math.cos(PSI), S=Math.sin(PSI);
@@ -349,11 +350,31 @@ function w2l27(X,Z){const dx=X-N27.x,dz=Z-N27.z;return {x:dx*C27-dz*S27+7.645,z:
 const PLOT27=[[0,0],[17.63,0],[18.1,0.9],[18.35,2.2],[18.4,3.7],[18.4,23.72],[0,23.72]];
 const BF27=-3.15,LW27=[0.31,1.87,12.96,15.64],POOL27=[5.6,12.2,21.15,23.40],RAMP27=[15.29,18.4,10.23,15.64];
 const ST27={x0:7.89,x1:12.21,z0:6.43,z1:7.33,n:18};
+/* villa 27's drive runs from the garage door out across the verge and the pavement to the edge of the east street,
+   so it falls about 1 m over 8 m (about 1 in 8) instead of 1 m over the 3 m inside the plot */
+const RAMP27_X1=(()=>{for(let x=18.4;x<40;x+=0.05){const w=l2w27(x,12.93),q=streetAt(w.x,w.z);if(q.d<=q.w)return x}return 24})();
+RAMP27[1]=RAMP27_X1;
+const RAMP_TOP=(()=>{const w=l2w27(RAMP27_X1,12.93),q=streetAt(w.x,w.z);return Math.max(BF27+0.3,Math.min(-0.3,q.h+0.03-G27))})();
+const rampY=x=>BF27+(Math.min(Math.max(x,RAMP27[0]),RAMP27[1])-RAMP27[0])/(RAMP27[1]-RAMP27[0])*(RAMP_TOP-BF27);
+/* villa 28's garage: the apron slopes from the door (59.55 m) across a dropped kerb to the south street, instead of a 0.4 m step up to the pavement */
+const GAR28_Z1=(()=>{for(let z=27;z<40;z+=0.05){const w=l2w(3.6,z),q=streetAt(w.x,w.z);if(q.d<=q.w)return z}return 28.3})();
+const GAR28_TOP=(()=>{const w=l2w(3.6,GAR28_Z1),q=streetAt(w.x,w.z);return q.h+0.03-G28})();
+const ramp28=z=>-2.95+(Math.min(Math.max(z,26.30),GAR28_Z1)-26.30)/(GAR28_Z1-26.30)*(GAR28_TOP+2.95);
+/* where a drive crosses the pavement, the pavement and kerbs are left out (world-space quads) */
+const CROSS=[[[18.3,10.23],[RAMP27_X1+0.15,10.23],[RAMP27_X1+0.15,15.64],[18.3,15.64]].map(([x,z])=>{const w=l2w27(x,z);return [w.x,w.z]}),
+  [[0.317,26.95],[6.91,26.95],[6.91,GAR28_Z1+0.15],[0.317,GAR28_Z1+0.15]].map(([x,z])=>{const w=l2w(x,z);return [w.x,w.z]})];
+const inCross=(x,z)=>CROSS.some(P=>inPoly(x,z,P));
 let hDepth=0;const Hsub=(w)=>{hDepth++;const r=Hnear(w.x,w.z);hDepth--;return r};
 let cat='scrub',ctlGrid=null;
 function ctlBuckets(){ctlGrid=new Map();for(const p of ctl){const k=Math.floor(p.x/40)+','+Math.floor(p.z/40);if(!ctlGrid.has(k))ctlGrid.set(k,[]);ctlGrid.get(k).push(p)}}
 function Hnear(X,Z){
+  { const k=w2l27(X,Z);if(k.z>10.0&&k.z<15.87&&k.x>15.2&&k.x<RAMP27_X1+0.2){cat='road';return G27+rampY(k.x)-0.06} }
+  { const l=w2l(X,Z);if(l.x>0.25&&l.x<6.98&&l.z>26.25&&l.z<GAR28_Z1+0.2){cat='road';return G28+ramp28(l.z)-0.06} }
   if(hDepth<4){const k=w2l27(X,Z);
+    /* between villa 27's east line and the east street the verge lies at pavement level, as it does along villa 28 */
+    if(k.x>18.0&&k.x<RAMP27_X1+3&&k.z>-1.25&&k.z<26&&!inPoly(k.x,k.z,PLOT27)&&!(k.z>23&&(()=>{const l=w2l(X,Z);return inPoly(l.x,l.z,V28.plot)})())){const q=streetAt(X,Z),e=l2w27(k.x+1,k.z);
+      if(q.d<q.w){cat='road';return q.h-0.05}
+      if(q.d<q.w+12&&streetAt(e.x,e.z).d<q.d){cat=(q.d<q.w+1.7||(k.z>1.6&&k.z<3.2))?'road':'pad';return q.h+0.1}}
     if(k.x>-1.25&&k.x<19.7&&k.z>-1.25&&k.z<23.72){
       if(inPoly(k.x,k.z,PLOT27)){cat='own';
         for(const r of [[7.8,12.3,6.35,7.45],[LW27[0]-0.1,LW27[1]+0.1,LW27[2]-0.1,LW27[3]+0.1],[15.2,18.5,9.9,15.95]])
@@ -362,7 +383,7 @@ function Hnear(X,Z){
         const nW=k.x<1.3,nN=k.z<1.3,nE=!inPoly(k.x+1.3,k.z,PLOT27)||!inPoly(k.x+0.92,k.z-0.92,PLOT27);
         if(nW||nN||nE)return Hsub(l2w27(nW?-1.6:(nE?20.0:k.x),nN?-1.6:k.z));
         return G27-0.05}
-      if(k.x<0||k.z<0||k.x>18.0)return Hsub(l2w27(k.x<0?-1.6:(k.x>18.0?20.0:k.x),k.z<0?-1.6:k.z));}}
+      if(k.x<0||k.z<0||k.x>18.0)return Hsub(l2w27(k.x<0?-1.6:(k.x>18.0?20.6:k.x),k.z<0?-1.6:k.z));}}
   const l=w2l(X,Z);
   if(l.x>-0.6&&l.x<19&&l.z>-0.6&&l.z<27.6){
     for(const r of [[7.8,12.3,6.35,7.45],[0.25,2.05,12.9,15.6],[-0.1,9.04,25.0,27.05]])
@@ -371,6 +392,7 @@ function Hnear(X,Z){
       if(l.x>6.9&&l.x<14.05&&l.z>21.05&&l.z<24.0)return G28-1.9;
       /* the mesh inside the plot is hidden (the plot has its own ground); near the line it takes the outside level, so no slope crosses the line */
       const nearN=l.z<1.3,nearW=l.x<1.3,P=V28.plot,edge=!inPoly(l.x+1.3,l.z,P)||!inPoly(l.x,l.z+1.3,P)||!inPoly(l.x+0.92,l.z+0.92,P);
+      if(nearN&&l.x>16.8)return Hsub(l2w(20.4,l.z));          /* the north-east corner meets the street verge, not villa 27's garden */
       if(nearN||nearW)return Hsub(l2w(nearW?-1.6:l.x,nearN?-1.6:l.z));
       if(edge){const st=streetAt(X,Z);if(st.d<st.w+9){cat='road';return st.h+0.1}}
       return G28-0.05}}
@@ -842,7 +864,18 @@ function buildBoundary(){
 }
 const stoneWallM=M({color:0xd7cbb8,roughness:0.95,map:stuccoMap});
 buildBoundary();
-box(-0.02,9.04,26.30,27.02,BF-0.02,BF+0.01,concreteM,V,false);
+/* pedestrian gate on the east line (z 1.3–2.6), where the entrance path meets the street pavement */
+flat(rectP(17.65,18.36,1.30,2.60),null,0.012,travM);
+{ const g=new THREE.Group();g.position.set(18.24,0,1.32);g.rotation.y=Math.PI+0.3;V.add(g);
+  box(0,1.26,-0.025,0.025,0.05,1.25,bronze,g);for(let x=0.07;x<1.22;x+=0.09)box(x,x+0.045,-0.02,0.02,0.1,1.2,teak,g);
+  box(-0.06,0.0,-0.06,0.06,0,1.35,bronze,g); }
+box(18.18,18.30,2.58,2.70,0,1.35,bronze);
+box(6.91,9.04,26.30,27.02,BF-0.02,BF+0.01,concreteM,V,false);box(-0.02,0.317,26.30,27.02,BF-0.02,BF+0.01,concreteM,V,false);
+{ const x0=0.317,x1=6.91,z0=26.30,z1=GAR28_Z1+0.1,y0=ramp28(z0)+0.01,y1=ramp28(z1)+0.01,g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([x0,y0,z0, x0,y1,z1, x1,y0,z0, x1,y0,z0, x0,y1,z1, x1,y1,z1],3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute([x0,z0,x0,z1,x1,z0,x1,z0,x0,z1,x1,z1],2));g.computeVertexNormals();
+  if(g.attributes.normal.getY(0)<0){g.index=null;const pp=g.attributes.position.array;for(let i=0;i<pp.length;i+=9)for(let j=0;j<3;j++){const t=pp[i+3+j];pp[i+3+j]=pp[i+6+j];pp[i+6+j]=t}g.computeVertexNormals()}
+  const m=new THREE.Mesh(g,concreteM);m.receiveShadow=true;V.add(m); }
 
 /* ---------- neighbours ---------- */
 const labelGroup=new THREE.Group();scene.add(labelGroup);
@@ -913,13 +946,20 @@ box(3.8,5.6,12.6,13.6,BF27+0.72,BF27+0.77,oakM,V27);box(4.55,4.85,12.95,13.25,BF
 box(6.9,8.4,14.9,15.4,BF27,BF27+1.8,greyM,V27);
 for(const [x,z] of [[4.5,10.5],[7.6,8.6],[12.0,12.9]]){const l=new THREE.PointLight(0xfff0dc,2.2,10,2);l.position.set(x,BC-0.15,z);V27.add(l)}
 /* the drive: down from the east street into the garage, open to the sky between retaining walls */
-const RAMP_TOP=(()=>{const w=l2w27(19.6,12.9),st=streetAt(w.x,w.z);return Math.max(BF27,Math.min(-0.3,st.h-G27))})();
-const rampY=x=>BF27+(x-RAMP27[0])/(RAMP27[1]-RAMP27[0])*(RAMP_TOP-BF27);
 { const [x0,x1,z0,z1]=RAMP27,y0=BF27+0.02,y1=RAMP_TOP+0.02,g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute([x0,y0,z0, x0,y0,z1, x1,y1,z0, x1,y1,z0, x0,y0,z1, x1,y1,z1],3));
   g.setAttribute('uv',new THREE.Float32BufferAttribute([x0,z0,x0,z1,x1,z0,x1,z0,x0,z1,x1,z1],2));g.computeVertexNormals();
   const m=new THREE.Mesh(g,travM);m.receiveShadow=true;V27.add(m);
   for(const [a,b] of [[10.0,10.23],[15.64,15.87]]){box(15.29,18.4,a,b,BF27,0.0,concreteM,V27);box(15.29,18.4,(a+b)/2-0.012,(a+b)/2+0.012,0.0,1.0,glass,V27,false);box(15.29,18.4,(a+b)/2-0.025,(a+b)/2+0.025,1.0,1.04,bronze,V27)} }
+/* outside the plot the drive sits in a shallow cut: low walls up to the verge, ending at the back of the pavement */
+let driveWalls27=null;
+function buildDriveWalls27(){
+  if(driveWalls27){V27.remove(driveWalls27);driveWalls27.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  driveWalls27=new THREE.Group();V27.add(driveWalls27);
+  for(let x=18.4;x<RAMP27_X1-0.05;x+=0.5){const x1=Math.min(x+0.5,RAMP27_X1);
+    const w0=l2w27((x+x1)/2,12.93),q=streetAt(w0.x,w0.z);if(q.d<q.w+1.75)break;
+    for(const [a,b,zo] of [[10.0,10.23,9.4],[15.64,15.87,16.5]]){const w=l2w27((x+x1)/2,zo),top=Hnear(w.x,w.z)-G27+0.05,bot=rampY(x1)-0.1;
+      if(top-bot>0.08)box(x,x1,a,b,bot,top,concreteM,driveWalls27)}}}
 /* pool (about 6.6 × 2.25 m) with corner steps at the west end, coping out to the south line */
 { const [px0,px1,pz0,pz1]=POOL27,c=0.28;
   for(const r of [[px0-c,px1+c,pz0-c,pz0],[px0-c,px1+c,pz1,pz1+c],[px0-c,px0,pz0,pz1],[px1,px1+c,pz0,pz1]])box(r[0],r[1],r[2],r[3],-0.02,0.05,copingM,V27);
@@ -941,9 +981,19 @@ flat(rectP(13.75,15.302,8.19,9.75),null,0.012,travM,V27);
 for(const x of [10.7,11.55,12.4]){const g=new THREE.Group();g.position.set(x,0.03,19.3);V27.add(g);
   box(-0.32,0.32,-0.95,0.95,0.0,0.32,teak,g);box(-0.30,0.30,-0.93,0.93,0.32,0.40,cushion,g);SOLID27.push([x-0.32,x+0.32,18.35,20.25])}
 for(const [x,z,s] of [[3.6,1.4,0.95],[8.0,1.3,1.0],[12.4,1.3,0.9],[0.9,18.6,1.0],[15.6,22.0,1.0]])oliveTree(x,z,s,V27);
+/* villa 27's front gate in the curved north-east corner, opening on to the steps down to the verge path; shown open */
+{ const g=new THREE.Group();g.position.set(18.2,0,1.62);g.rotation.y=Math.PI+0.3;V27.add(g);
+  box(0,1.5,-0.025,0.025,0.05,1.25,bronze,g);for(let x=0.07;x<1.46;x+=0.09)box(x,x+0.045,-0.02,0.02,0.1,1.2,teak,g); }
+for(const z of [1.52,3.28])box(18.24,18.36,z-0.06,z+0.06,0,1.35,bronze,V27);
 /* villa 27's own ground and its plot-line walls, rebuilt with the terrain */
-let ownGround27=null;
+let ownGround27=null,ownGateSteps27=null;
 function buildOwnGround27(){
+  buildDriveWalls27();
+  { const w=l2w27(19.8,2.4),vg=Hnear(w.x,w.z)-G27,n=Math.max(1,Math.round(-vg/0.17)),r=vg/n,g=new THREE.Group();
+    ownGateSteps27&&V27.remove(ownGateSteps27);ownGateSteps27=g;V27.add(g);
+    flat(rectP(17.9,18.38,1.6,3.2),null,0.012,travM,g);
+    for(let i=1;i<=n;i++)box(18.38+(i-1)*0.32,18.38+i*0.32,1.6,3.2,vg-0.3,r*i+0.01,travM,g);
+    for(const [a,b] of [[1.45,1.6],[3.2,3.35]])box(18.2,18.38+n*0.32,a,b,vg-0.3,0.12,stoneWallM,g); }
   if(ownGround27){V27.remove(ownGround27);ownGround27.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
   ownGround27=new THREE.Group();V27.add(ownGround27);
   const outer=[[0,0],[17.63,0],[18.1,0.9],[18.35,2.2],[18.4,3.7],[18.4,10.0],[15.29,10.0],[15.29,15.87],[18.4,15.87],[18.4,23.72],[0,23.72]];
@@ -959,6 +1009,7 @@ function buildOwnGround27(){
     const n=Math.max(1,Math.ceil(L/0.5));
     for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,mx=a[0]+(b[0]-a[0])*(t0+t1)/2,mz=a[1]+(b[1]-a[1])*(t0+t1)/2;
       if(mx>18.3&&mz>9.9&&mz<15.97)continue;           /* the drive's mouth */
+      if(mx>17.9&&mz>1.6&&mz<3.2)continue;             /* the pedestrian gate */
       const w=l2w27(mx+nx*1.6,mz+nz*1.6),top=Hnear(w.x,w.z)-G27;if(Math.abs(top)<0.12)continue;
       const x0=a[0]+(b[0]-a[0])*t0,z0=a[1]+(b[1]-a[1])*t0,x1=a[0]+(b[0]-a[0])*t1,z1=a[1]+(b[1]-a[1])*t1;
       if(top>0)piece(x0,z0,x1,z1,nx,nz,-0.05,top+0.08);else piece(x0,z0,x1,z1,nx,nz,top-0.1,0.0)}}
@@ -1037,7 +1088,9 @@ function makeTrees(list,palette,shadow){
   tr.castShadow=cr.castShadow=shadow;cr.receiveShadow=shadow;g.add(tr,cr);return g}
 const olive=[0x7f8b64,0x8a946c,0x73805a,0x6e7a55];
 let nearTrees=[],nearTreeGroup=null;
-function addTree(x,z,h,w){const l=w2l(x,z);if(l.x>-1.5&&l.x<20.5&&l.z>-1.5&&l.z<29.5)return;const k=w2l27(x,z);if(k.x>-1.5&&k.x<20&&k.z>-1.5&&k.z<25)return;nearTrees.push({x,z,y:H(x,z)-0.15,h,w})}
+function addTree(x,z,h,w){if(inCross(x,z))return;{const k=w2l27(x,z);if(k.x>14.5&&k.x<RAMP27_X1+3&&k.z>8&&k.z<18)return;if(k.x>17&&k.x<RAMP27_X1+3&&k.z>-0.5&&k.z<5)return}
+  {const q=w2l(x,z);if(q.x>17&&q.x<25&&q.z>-0.5&&q.z<4.5)return}
+  const l=w2l(x,z);if(l.x>-1.5&&l.x<20.5&&l.z>-1.5&&l.z<29.5)return;const k=w2l27(x,z);if(k.x>-1.5&&k.x<20&&k.z>-1.5&&k.z<25)return;nearTrees.push({x,z,y:H(x,z)-0.15,h,w})}
 function inPhotoSector(x,z,pad){const d=Math.hypot(x-PC.x,z-PC.z);if(d<12)return false;
   const b=Math.atan2(x-PC.x,-(z-PC.z))/DEG;return Math.abs(((b-H0)%360+540)%360-180)<pad}
 function buildNearTrees(){
@@ -1300,14 +1353,16 @@ function ribbon(pts,off0,off1,dy,mat,par){
   for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const L=Math.hypot(tx,tz)||1;tx/=L;tz/=L;
     const nx=-tz,nz=tx,p=pts[i];
     P.push(p.x+nx*off0,p.h+dy,p.z+nz*off0,p.x+nx*off1,p.h+dy,p.z+nz*off1);U.push(p.s/3,off0/3,p.s/3,off1/3);
-    if(i>0){const k=(i-1)*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}}
+    if(i>0){const k=(i-1)*2,mx=(P[k*3]+P[k*3+3]+P[k*3+6]+P[k*3+9])/4,mz=(P[k*3+2]+P[k*3+5]+P[k*3+8]+P[k*3+11])/4;
+      if(!(dy>0.1&&inCross(mx,mz)))I.push(k,k+1,k+2,k+1,k+3,k+2)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
   if(g.attributes.normal.getY(0)<0){I.reverse();g.setIndex(I);g.computeVertexNormals()}
   const m=new THREE.Mesh(g,mat);m.receiveShadow=true;par.add(m);return m}
 function curb(pts,off,y0,y1,mat,par){
   const P=[],I=[];
   for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const L=Math.hypot(tx,tz)||1;tx/=L;tz/=L;
-    const p=pts[i],x=p.x-tz*off,z=p.z+tx*off;P.push(x,p.h+y0,z,x,p.h+y1,z);if(i>0){const k=(i-1)*2;I.push(k,k+2,k+1,k+1,k+2,k+3)}}
+    const p=pts[i],x=p.x-tz*off,z=p.z+tx*off;P.push(x,p.h+y0,z,x,p.h+y1,z);
+    if(i>0){const k=(i-1)*2;if(!inCross((P[k*3]+x)/2,(P[k*3+2]+z)/2))I.push(k,k+2,k+1,k+1,k+2,k+3)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
   const mm=mat.clone();mm.side=THREE.DoubleSide;const m=new THREE.Mesh(g,mm);par.add(m)}
 function buildRoads(){
